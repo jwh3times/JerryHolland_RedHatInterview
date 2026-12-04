@@ -121,12 +121,12 @@ Must have Python 3.12 installed. If you do not have Python installed or are not 
 ### Running the Server locally
 Open a terminal session and navigate to the root directory of the repository and run the following command:
 ```
-flask --app ./FileStore_Server/src/server run
+flask --app ./FileStore_Server/src/server run --port 42500
 ```
-This will launch the FileStore server on its default port 5000. If you run into issues with this port or wish to specify a different port that can be done as such:
-```
-flask --app ./FileStore_Server/src/server run --port [number]
-```
+This launches the FileStore server on port 42500. Without `--port`, Flask uses its default port 5000, which another local project on this machine also uses.
+
+#### Ports
+On the development machine this repo owns host ports **42500–42599** (the machine-wide map is `C:\dev\PORTS.md`). Run the server on **42500** locally, and publish the container's port 5000 on host port 42500 in Docker. The container, the Kubernetes manifest and the client's built-in default all still use 5000, so pass `--port 42500` to the client when the server runs on 42500. Take any new host port from the same block.
 
 ### Running the Server in Docker
 #### Getting the Docker Image
@@ -140,9 +140,9 @@ docker build -t [username]/filestore-server .
 ```
 
 #### Running the Docker Image
-Then to start a container with this newly created image, run the following command (inserting your desired port number in the annotated location):
+Then to start a container with this newly created image, run the following command (it publishes the container's port 5000 on host port 42500):
 ```
-docker run -d -p [port]:5000 [username]/filestore-server
+docker run -d -p 42500:5000 [username]/filestore-server
 ```
 
 ### Deploying the Server in Kubernetes
@@ -163,7 +163,7 @@ py client.py ls --host [host] --port [port]
 ```
 
 ### Running the Client CLI
-With the Server listening on its default port 5000 then there is no need to specify the port to the client CLI application. You may begin executing commands as shown here:
+If the Server is listening on its default port 5000, there is no need to specify the port to the client CLI application. You may begin executing commands as shown here:
 ##### Linux
 ```
 python3 client.py [command] [args]
